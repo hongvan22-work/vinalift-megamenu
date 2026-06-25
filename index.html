@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VINALIFT – Mega Menu</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 14px;
+    color: #1a1a1a;
+    background: #f4f6f8;
+  }
+
+  /* ── NAVBAR ── */
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    height: 60px;
+    padding: 0 24px;
+    gap: 0;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    margin-right: 32px;
+    flex-shrink: 0;
+  }
+  .logo svg { height: 38px; width: auto; }
+
+  /* nav items */
+  .nav-list {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    flex: 1;
+    gap: 2px;
+  }
+
+  .nav-item { position: relative; }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 12px;
+    height: 60px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #1a1a1a;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: color .15s, border-color .15s;
+  }
+  .nav-link svg { width: 14px; height: 14px; transition: transform .2s; flex-shrink: 0; }
+  .nav-item:hover > .nav-link,
+  .nav-item.active > .nav-link {
+    color: #1B4FD8;
+    border-bottom-color: #1B4FD8;
+  }
+  .nav-item:hover > .nav-link svg { transform: rotate(180deg); }
+
+  /* right actions */
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  .btn-search {
+    background: none; border: none; cursor: pointer;
+    color: #6b7280; padding: 6px;
+    display: flex; align-items: center;
+  }
+  .btn-search:hover { color: #1B4FD8; }
+  .btn-cta {
+    background: #E85D1E;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    letter-spacing: .3px;
+    transition: background .15s;
+  }
+  .btn-cta:hover { background: #c94d12; }
+
+  /* ── MEGA MENU DROPDOWN ── */
+  .mega-menu {
+    display: none;
+    position: absolute;
+    top: 60px;
+    left: 0;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-top: 2px solid #1B4FD8;
+    box-shadow: 0 8px 24px rgba(0,0,0,.12);
+    min-width: 680px;
+    z-index: 999;
+  }
+
+  /* position the mega menus so they don't go off-screen */
+  .nav-item:nth-child(n+5) .mega-menu {
+    left: auto;
+    right: 0;
+  }
+
+  .nav-item:hover .mega-menu { display: flex; }
+
+  .mega-inner {
+    display: flex;
+    width: 100%;
+    min-height: 280px;
+  }
+
+  /* col 1: category list */
+  .col-cat {
+    width: 210px;
+    flex-shrink: 0;
+    border-right: 1px solid #e5e7eb;
+    padding: 12px 0;
+  }
+  .cat-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 16px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #374151;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: background .1s, color .1s;
+    gap: 8px;
+  }
+  .cat-item:hover,
+  .cat-item.active {
+    background: #EFF6FF;
+    color: #1B4FD8;
+    border-left-color: #1B4FD8;
+    font-weight: 600;
+  }
+  .cat-item svg { width: 14px; height: 14px; flex-shrink: 0; color: #9ca3af; }
+  .cat-item.active svg,
+  .cat-item:hover svg { color: #1B4FD8; }
+
+  /* col 2: sub-items */
+  .col-sub {
+    width: 220px;
+    flex-shrink: 0;
+    border-right: 1px solid #e5e7eb;
+    padding: 12px 0;
+  }
+  .sub-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    font-size: 13px;
+    color: #374151;
+    text-decoration: none;
+    cursor: pointer;
+    gap: 8px;
+    transition: color .1s, background .1s;
+  }
+  .sub-item:hover {
+    color: #1B4FD8;
+    background: #F9FAFB;
+  }
+  .sub-item svg { width: 14px; height: 14px; flex-shrink: 0; color: #9ca3af; }
+  .sub-item:hover svg { color: #1B4FD8; }
+
+  /* col 3: featured product */
+  .col-feature {
+    flex: 1;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    min-width: 240px;
+  }
+  .feature-img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: #d1d5db;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .feature-img img { width: 100%; height: 100%; object-fit: cover; }
+  .feature-img-placeholder {
+    width: 100%; height: 160px;
+    background: linear-gradient(135deg, #1B4FD8 0%, #3b82f6 100%);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 14px;
+    color: rgba(255,255,255,.5);
+    font-size: 12px;
+    text-align: center;
+  }
+  .feature-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #1B4FD8;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .feature-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 6px;
+    line-height: 1.35;
+  }
+  .feature-desc {
+    font-size: 12px;
+    color: #6b7280;
+    line-height: 1.55;
+    margin-bottom: 12px;
+    flex: 1;
+  }
+  .feature-link {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1B4FD8;
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .feature-link:hover { text-decoration: underline; }
+
+  /* Dịch vụ — single column wide list */
+  .col-dv {
+    padding: 16px 0;
+    flex: 1;
+  }
+  .dv-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    font-size: 13.5px;
+    color: #374151;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color .1s, background .1s;
+    font-weight: 500;
+  }
+  .dv-item:hover { color: #1B4FD8; background: #EFF6FF; }
+  .dv-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #1B4FD8;
+    flex-shrink: 0;
+  }
+
+  /* placeholder page content */
+  .page-content {
+    max-width: 960px;
+    margin: 60px auto;
+    padding: 0 24px;
+    text-align: center;
+    color: #6b7280;
+  }
+  .page-content h1 { font-size: 28px; color: #111; margin-bottom: 12px; }
+  .page-content p { font-size: 15px; line-height: 1.7; }
+
+  /* Chevron icon inline */
+  .chevron-down { display: inline-block; }
+  .chevron-right { display: inline-block; }
+
+  /* simple 2-col layout for Về VINALIFT */
+  .col-sub-wide {
+    width: 260px;
+    flex-shrink: 0;
+    border-right: 1px solid #e5e7eb;
+    padding: 12px 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ NAVBAR ══════════ -->
+<nav class="navbar">
+  <a href="#" class="logo">
+    <!-- VINALIFT logo SVG — blue text, transparent background -->
+    <svg viewBox="0 0 220 52" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VINALIFT">
+      <text x="0" y="38"
+        font-family="'Impact','Arial Black','Franklin Gothic Heavy',sans-serif"
+        font-size="44" font-weight="900" letter-spacing="-1"
+        fill="#0000EE">VINALIFT</text>
+      <text x="218" y="50"
+        font-family="'Georgia','Times New Roman',serif"
+        font-size="13" font-style="italic" text-anchor="end"
+        fill="#0000EE">Lifting your dream</text>
+    </svg>
+  </a>
+
+  <ul class="nav-list">
+
+    <!-- 01. THIẾT BỊ -->
+    <li class="nav-item">
+      <a class="nav-link" href="#">
+        Thiết bị
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"/></svg>
+      </a>
+      <div class="mega-menu">
+        <div class="mega-inner">
+          <!-- col 1 -->
+          <div class="col-cat" id="thietbi-cat">
+            <div class="cat-item active" data-menu="thietbi" data-sub="congtruc">
+              Cổng trục
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>
+            </div>
+            <div class="cat-item" data-menu="thietbi" data-sub="cautruc">
+              Cầu trục
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>
+            </div>
+            <div class="cat-item" data-menu="thietbi" data-sub="caucang">
+              Cầu cảng
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>
+            </div>
+            <div class="cat-item" data-menu="thietbi" data-sub="cauquay">
+              Cầu quay
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>
+            </div>
+            <div class="cat-item" data-menu="thietbi" data-sub="xetoi">
+              Xe tời
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>
+            </div>
+            <div class="cat-item" data-menu="thietbi" data-sub="phukien">
+              Phụ kiện
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>
+            </div>
+          </div>
+          <!-- col 2 -->
+          <div class="col-sub" id="thietbi-sub">
+            <!-- rendered by JS -->
+          </div>
+          <!-- col 3 feature -->
+          <div class="col-feature">
+            <div class="feature-img-placeholder">
+              <span>📷 Ảnh sản phẩm</span>
+            </div>
+            <div class="feature-label">Sản phẩm tiêu biểu</div>
+            <div class="feature-title">Cầu trục dầm đôi</div>
+            <div class="feature-desc">Thiết kế tối ưu – Vận hành ổn định – Đáp ứng mọi nhu cầu nâng hạ công nghiệp nặng.</div>
+            <a href="#" class="feature-link">Xem chi tiết →</a>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <!-- 02. GIẢI PHÁP NGÀNH -->
+    <li class="nav-item">
+      <a class="nav-link" href="#">
+        Giải pháp ngành
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"/></svg>
+      </a>
+      <div class="mega-menu">
+        <div class="mega-inner">
+          <div class="col-cat" id="giaiphap-cat">
+            <div class="cat-item active" data-menu="giaiphap" data-sub="dongtau">
+              Ngành Đóng tàu
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>
+            </div>
+            <div class="cat-item" data-menu="giaiphap" data-sub="cangbien">
+              Ngành Cảng biển
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>
+            </div>
+            <div class="cat-item" data-menu="giaiphap" data-sub="nangluong">
+              Ngành Năng lượng
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>
+            </div>
+            <div class="cat-item" data-menu="giaiphap" data-sub="thepluyenkim">
+              Ngành Thép/Luyện kim
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>
+            </div>
+            <div class="cat-item" data-menu="giaiphap" data-sub="xaydung">
+              Ngành Xây dựng
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>
+            </div>
+            <div class="cat-item" data-menu="giaiphap" data-sub="congnghhiepkhac">
+              Ngành công nghiệp khác
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>
+            </div>
+          </div>
+          <div class="col-sub" id="giaiphap-sub"></div>
+          <div class="col-feature">
+            <div class="feature-img-placeholder"><span>📷 Ảnh ngành</span></div>
+            <div class="feature-label">Sản phẩm tiêu biểu</div>
+            <div class="feature-title">Cầu trục dầm đôi</div>
+            <div class="feature-desc">Thiết kế tối ưu – Vận hành ổn định – Đáp ứng mọi nhu cầu nâng hạ công nghiệp nặng.</div>
+            <a href="#" class="feature-link">Xem chi tiết →</a>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <!-- 03. DỊCH VỤ -->
+    <li class="nav-item">
+      <a class="nav-link" href="#">
+        Dịch vụ
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"/></svg>
+      </a>
+      <div class="mega-menu" style="min-width:420px;">
+        <div class="mega-inner">
+          <div class="col-dv">
+            <a class="dv-item" href="#"><div class="dv-dot"></div>Tư vấn &amp; Thiết kế giải pháp kỹ thuật</a>
+            <a class="dv-item" href="#"><div class="dv-dot"></div>Chế tạo theo yêu cầu</a>
+            <a class="dv-item" href="#"><div class="dv-dot"></div>Vận chuyển &amp; Lắp đặt</a>
+            <a class="dv-item" href="#"><div class="dv-dot"></div>Bảo dưỡng &amp; Sửa chữa định kỳ</a>
+            <a class="dv-item" href="#"><div class="dv-dot"></div>Cải tạo &amp; nâng cấp thiết bị</a>
+            <a class="dv-item" href="#"><div class="dv-dot"></div>Kiểm định thiết bị &amp; Đào tạo kỹ thuật</a>
+          </div>
+          <div class="col-feature" style="min-width:220px;">
+            <div class="feature-img-placeholder"><span>📷 Dịch vụ</span></div>
+            <div class="feature-label">Dịch vụ nổi bật</div>
+            <div class="feature-title">Bảo dưỡng định kỳ</div>
+            <div class="feature-desc">Đội ngũ kỹ thuật chuyên nghiệp, sẵn sàng 24/7 trên toàn quốc.</div>
+            <a href="#" class="feature-link">Xem chi tiết →</a>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <!-- 04. CÔNG NGHỆ & ĐỔI MỚI -->
+    <li class="nav-item">
+      <a class="nav-link" href="#">
+        Công nghệ &amp; Đổi mới
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"/></svg>
+      </a>
+      <div class="mega-menu" style="min-width:560px;">
+        <div class="mega-inner">
+          <div class="col-cat" id="congnghe-cat">
+            <div class="cat-item active" data-menu="congnghe" data-sub="cnkt">
+              Công nghệ kỹ thuật
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>
+            </div>
+            <div class="cat-item" data-menu="congnghe" data-sub="qtkc">
+              Quy trình kiểm chứng
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>
+            </div>
+            <div class="cat-item" data-menu="congnghe" data-sub="hdkds">
+              Hệ thống điều khiển số
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>
+            </div>
+            <div class="cat-item" data-menu="congnghe" data-sub="tcqaqc">
+              Tiêu chuẩn &amp; QA/QC
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>
+            </div>
+            <div class="cat-item" data-menu="congnghe" data-sub="nltc">
+              Năng lực toàn cầu
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>
+            </div>
+          </div>
+          <div class="col-sub" id="congnghe-sub"></div>
+          <div class="col-feature">
+            <div class="feature-img-placeholder"><span>📷 Công nghệ</span></div>
+            <div class="feature-label">Nổi bật</div>
+            <div class="feature-title">Hệ thống điều khiển số</div>
+            <div class="feature-desc">Tích hợp PLC thế hệ mới, giám sát từ xa, đảm bảo an toàn vận hành.</div>
+            <a href="#" class="feature-link">Xem chi tiết →</a>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <!-- 05. KIẾN THỨC & KỸ THUẬT -->
+    <li class="nav-item">
+      <a class="nav-link" href="#">
+        Kiến thức &amp; Kỹ thuật
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"/></svg>
+      </a>
+      <div class="mega-menu" style="min-width:580px;">
+        <div class="mega-inner">
+          <div class="col-cat" id="kienthuc-cat">
+            <div class="cat-item active" data-menu="kienthuc" data-sub="enghub">
+              Engineering Hub
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>
+            </div>
+            <div class="cat-item" data-menu="kienthuc" data-sub="baiviet">
+              Bài viết kỹ thuật chuyên sâu
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>
+            </div>
+            <div class="cat-item" data-menu="kienthuc" data-sub="tintuc">
+              Tin tức &amp; Sự kiện
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>
+            </div>
+          </div>
+          <div class="col-sub" id="kienthuc-sub"></div>
+          <div class="col-feature">
+            <div class="feature-img-placeholder"><span>📷 Kỹ thuật</span></div>
+            <div class="feature-label">Tài liệu nổi bật</div>
+            <div class="feature-title">Tiêu chuẩn FEM/EN/ISO</div>
+            <div class="feature-desc">Thư viện tài liệu kỹ thuật chuẩn quốc tế dành cho kỹ sư.</div>
+            <a href="#" class="feature-link">Xem chi tiết →</a>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <!-- 06. VỀ VINALIFT -->
+    <li class="nav-item">
+      <a class="nav-link" href="#">
+        Về VINALIFT
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"/></svg>
+      </a>
+      <div class="mega-menu" style="min-width:560px;">
+        <div class="mega-inner">
+          <div class="col-cat" id="vinalift-cat">
+            <div class="cat-item active" data-menu="vinalift" data-sub="congty">
+              Công ty
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>
+            </div>
+            <div class="cat-item" data-menu="vinalift" data-sub="nangluc">
+              Năng lực và chứng nhận
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>
+            </div>
+          </div>
+          <div class="col-sub" id="vinalift-sub"></div>
+          <div class="col-feature">
+            <div class="feature-img-placeholder"><span>📷 Nhà máy</span></div>
+            <div class="feature-label">Về chúng tôi</div>
+            <div class="feature-title">Nhà máy sản xuất</div>
+            <div class="feature-desc">Cơ sở sản xuất hiện đại, đạt chuẩn quốc tế, đội ngũ hơn 500 kỹ sư.</div>
+            <a href="#" class="feature-link">Xem chi tiết →</a>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <!-- 07. CƠ HỘI NGHỀ NGHIỆP (no sub) -->
+    <li class="nav-item">
+      <a class="nav-link" href="#">
+        Cơ hội nghề nghiệp
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"/></svg>
+      </a>
+    </li>
+
+  </ul>
+
+  <div class="nav-actions">
+    <button class="btn-search" title="Tìm kiếm">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
+    <a href="#" class="btn-cta">YÊU CẦU BÁO GIÁ</a>
+  </div>
+</nav>
+
+<!-- ══════════ PAGE BODY ══════════ -->
+<div class="page-content">
+  <h1>VINALIFT — Mega Menu Demo</h1>
+  <p>Di chuyển chuột lên các mục trên thanh điều hướng để xem Mega Menu.<br>
+  Thiết kế theo file PDF <em>MEGA MENU VER 3</em>.</p>
+</div>
+
+<script>
+// ─── Sub-menu data ───────────────────────────────────────────────
+const subData = {
+  thietbi: {
+    congtruc:  ['Cổng trục dầm đơn','Cổng trục dầm đôi','Bán cổng trục'],
+    cautruc:   ['Cầu trục dầm đơn','Cầu trục dầm đôi','Monorail'],
+    caucang:   ['Cầu Chân đế','Cầu LLC','Cầu RTG','Cầu STS','Cầu Ship Unloader'],
+    cauquay:   ['Cầu quay lắp ráp','Cầu quay cảng'],
+    xetoi:     ['Tời điện tiêu chuẩn','Tời điện Open Winch'],
+    phukien:   ['Phụ kiện cầu tiêu chuẩn','Thép ray','Biến tần'],
+  },
+  giaiphap: {
+    dongtau:        ['Case Study','Cổng trục lắt tổng đoạn'],
+    cangbien:       ['Case Study','Cầu Chân đế','Cầu LLC','Cầu RTG','Cầu STS','Cầu Ship Unloader'],
+    nangluong:      ['Điện hóa thạch (LNG/Nhiệt điện than)','Thủy điện','Điện hạt nhân','Điện rác','Điện gió'],
+    thepluyenkim:   ['Case Study','Cầu trục rót thép','Cầu trục nạp liệu','Cầu trục/Cổng trục gáo ngoạm bốc liệu','Cầu trục/Cổng trục mâm từ','Phụ kiện ngành thép'],
+    xaydung:        ['Case Study','Cổng trục lắp dựng','Cổng trục xây hầm','Cổng trục xây cầu'],
+    congnghhiepkhac:['Case Study','Giải pháp tùy chỉnh'],
+  },
+  congnghe: {
+    cnkt:   [],
+    qtkc:   [],
+    hdkds:  ['Hệ thống điều khiển','Hệ thống giám sát','Hệ thống an toàn'],
+    tcqaqc: [],
+    nltc:   [],
+  },
+  kienthuc: {
+    enghub:  ['Tiêu chuẩn FEM/EN/ISO','White paper','Hướng dẫn chọn thiết bị','Checklist QA/QC tra cứu'],
+    baiviet: [],
+    tintuc:  [],
+  },
+  vinalift: {
+    congty: ['Giới thiệu VINALIFT','Sứ mệnh & Tầm nhìn','Đội ngũ lãnh đạo','Nhà máy sản xuất'],
+    nangluc:[],
+  },
+};
+
+function renderSub(containerId, items) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  if (!items || items.length === 0) {
+    el.innerHTML = '';
+    return;
+  }
+  el.innerHTML = items.map(item => `
+    <a class="sub-item" href="#">
+      ${item}
+      <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>
+    </a>
+  `).join('');
+}
+
+// ─── Bind hover events on cat items ───────────────────────────────
+document.querySelectorAll('.cat-item[data-menu]').forEach(item => {
+  item.addEventListener('mouseenter', function() {
+    const menu = this.dataset.menu;
+    const sub  = this.dataset.sub;
+    // deactivate siblings
+    this.closest('.col-cat').querySelectorAll('.cat-item').forEach(c => c.classList.remove('active'));
+    this.classList.add('active');
+    // render subs
+    renderSub(menu + '-sub', subData[menu]?.[sub]);
+  });
+});
+
+// ─── Initialize first active sub on page load ─────────────────────
+['thietbi','giaiphap','congnghe','kienthuc','vinalift'].forEach(menu => {
+  const firstCat = document.querySelector(`.cat-item[data-menu="${menu}"]`);
+  if (firstCat) {
+    renderSub(menu + '-sub', subData[menu]?.[firstCat.dataset.sub]);
+  }
+});
+</script>
+</body>
+</html>
